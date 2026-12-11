@@ -2,21 +2,19 @@
 
 from ..media.contracts import MAX_EPOCH, check_destination
 from ..topology.contracts import digest
-from ..topology.service import coordinates, expert_fill, grid_delta, totals, view
+from ..topology.service import coordinates, expert_fill, grid_delta, permits, totals, view
 from .contracts import check_cursors, grid, lineage, warm
 
 
-def temporary_fit(state, target):
-    topology = state['topology']
-    current = grid(state)
-    occupied = totals(topology,current)['experts']
-    for row in sorted(topology['rows']):
-        for expert,quota in topology['experts'].items():
-            needed = max(0,target[row][expert]-current[row][expert])
-            if occupied[expert]+needed>quota:
-                raise ValueError(f'expert {expert} has no temporary spare seat')
-        for expert in topology['experts']:
-            occupied[expert] += target[row][expert]-current[row][expert]
+def settlement_fit(state, target):
+    """Validate the destination grid as one atomic settlement.
+
+    The old and the new layout occupy the same physical seats, so a full
+    expert-to-expert swap needs no temporary spare position: each released
+    seat frees capacity for the seat taking its place.  Only the final grid
+    has to satisfy every expert hard capacity and row quota simultaneously.
+    """
+    return permits(state['topology'], target)
 
 
 def new_seats(state, target):
@@ -42,7 +40,7 @@ def transition(state, card):
         raise ValueError('rack epoch exhausted')
     topology = state['topology']
     target = card['grid']
-    temporary_fit(state,target)
+    settlement_fit(state, target)
     previous = grid(state)
     layout = new_seats(state,target)
     changes = grid_delta(topology,previous,target)

@@ -57,10 +57,22 @@ def fuzz(seed=317,cases=50):
         transformed.extend(randomizer.sample(entries,randomizer.randint(1,len(entries))))
         transformed.extend([None,None])
         randomizer.shuffle(transformed)
-        altered['parts'].append({'part':'tail','entries':[]})
+        seen_masses = {Fraction(item['mass']) for item in transformed if item is not None}
+        conflicting_mass = next(value for value in (Fraction(1,2),Fraction(1,3),Fraction(2,3),Fraction(3,4))
+                                if value not in seen_masses)
+        transformed.append({**entries[0],'mass':str(conflicting_mass)})
+        # split the equivalent evidence across several non-empty fragments:
+        # per-fragment rounding would make the clean replay diverge, while the
+        # conflicting tail added below exercises the id-level rejection path
+        cut = randomizer.randint(1,max(1,len(transformed)-1))
+        clean = deepcopy(transformed[:-1])
+        clean_cut = randomizer.randint(1,max(1,len(clean)-1))
+        altered['parts'] = [{'part':'head','entries':clean[:clean_cut]},
+                            {'part':'tail','entries':clean[clean_cut:]}]
         if observation(altered)!=expected:
             raise AssertionError('logical evidence changed after equivalent packetization')
-        transformed.append({**entries[0],'mass':'0'})
+        altered['parts'] = [{'part':'head','entries':transformed[:cut]},
+                            {'part':'tail','entries':transformed[cut:]}]
         try:
             observation(altered)
         except ValueError:

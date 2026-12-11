@@ -10,7 +10,15 @@ python3 -m seatweave bench --trials 12 --repeat 256
 python3 -m seatweave fuzz --seed 317 --cases 60
 ```
 
-Worker fragments carry real-valued routing mass. Seatweave turns a capture into a rack-specific routing card and records installed expert seats and inference requests in SQLite. `demo` uses ordinary integral input on an existing compatible layout and returns installation and request receipts.
+Worker fragments carry real-valued routing mass. Seatweave merges a capture by logical contribution id, sums each `queue x expert` cell of the whole ticket in exact rational arithmetic, and only then rounds each cell to its floor or ceiling under the rack's row quotas and expert capacities. The result is a rack-specific integer routing card; installed expert seats and inference requests are recorded in SQLite. `nearest` (minimum total absolute error) is the default publish target and `warm` (maximum reused hot seats, then minimum error) remains an explicit `--mode`. `demo` uses ordinary integral input on an existing compatible layout and returns installation and request receipts.
+
+## End-to-end verification
+
+```sh
+bash scripts/verify_workflow.sh
+```
+
+The script builds two independent, uninstalled copies of this standard-library-only package in separate working directories and drives the real CLI and HTTP desk through `capture`, `project`, `publish`, `install`, `route` and `export`. It asserts that `samples/whole.json`, `samples/split.json` and `samples/repacked.json` reduce to the same source digest and identical `nearest`/`warm` cards, that an infeasible ticket is never signed, that a full warm-rack swap settles without a temporary spare seat, and that replays after reopening the journal return the original receipts.
 
 ## Inspect a worker capture
 
