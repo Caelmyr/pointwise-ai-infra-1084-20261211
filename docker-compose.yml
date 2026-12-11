@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:22290:22290"
+    volumes:
+      - seat-state:/var/lib/seatweave
+volumes:
+  seat-state:

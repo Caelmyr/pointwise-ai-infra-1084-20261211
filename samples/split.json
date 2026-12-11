@@ -1,0 +1,61 @@
+{
+  "capture": "seam",
+  "topology": {
+    "rows": {
+      "copper": 1,
+      "linen": 1
+    },
+    "experts": {
+      "north": 1,
+      "south": 1
+    }
+  },
+  "parts": [
+    {
+      "part": "part-a",
+      "entries": [
+        {
+          "id": "cn-a",
+          "row": "copper",
+          "expert": "north",
+          "mass": "2/5"
+        },
+        {
+          "id": "cs-a",
+          "row": "copper",
+          "expert": "south",
+          "mass": "1/10"
+        },
+        {
+          "id": "ln-a",
+          "row": "linen",
+          "expert": "north",
+          "mass": "1/10"
+        },
+        {
+          "id": "ls-a",
+          "row": "linen",
+          "expert": "south",
+          "mass": "2/5"
+        }
+      ]
+    },
+    {
+      "part": "part-b",
+      "entries": [
+        {
+          "id": "cn-b",
+          "row": "copper",
+          "expert": "north",
+          "mass": "1/2"
+        },
+        {
+          "id": "ls-b",
+          "row": "linen",
+          "expert": "south",
+          "mass": "1/2"
+        }
+      ]
+    }
+  ]
+}

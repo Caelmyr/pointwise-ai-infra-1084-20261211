@@ -1,0 +1,27 @@
+{
+  "rack": "bench",
+  "topology": {
+    "rows": {
+      "copper": 1,
+      "linen": 1
+    },
+    "experts": {
+      "north": 1,
+      "south": 1
+    }
+  },
+  "seats": {
+    "copper": {
+      "north": [],
+      "south": [
+        true
+      ]
+    },
+    "linen": {
+      "north": [
+        true
+      ],
+      "south": []
+    }
+  }
+}
